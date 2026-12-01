@@ -11,10 +11,10 @@ A new first `versions[]` entry in `metadata.yaml` on `master` IS the release: th
 Local command: `npm run test:changed` (`-- --list`, `-- --base <ref>`): validates the template and runs every `___TESTS___` scenario, prints the `Tests: local (...)` trailer. CI runs the same validation on every ready PR; do not merge on a red pre-deploy check. Detail: `docs/ENVIRONMENT_SPINUP.md`.
 
 ## Fleet rules (full text: umbrella `CLAUDE.md`)
-PRs target `master`; no dev branch, nothing promotes. Identity, review gate, approval gate and the config standard come from the umbrella file. Testing: record `Tests: local (<cmd>)` or `Tests: skip (<reason>)` as the last paragraph of the commit AND the PR description.
+PRs target `master`; no dev branch, nothing promotes. Identity, review gate, approval gate and the config standard come from the umbrella file. The `Tests:` line is the root index's "Shipping".
 
 ## Customer copy
-Copy SELLS: confident and plain; no "not available / planned / next / yet" disclaimers, no internals. One sales-wide platform list: Google, Meta, TikTok, Microsoft/Bing, LinkedIn, Snapchat, Apple.
+The root index's Product rules apply (copy sells, one sales-wide platform list). The template's field labels and help text are customer copy.
 
 ## Docs
 `docs/SPEC.md` (how the template works now), `docs/TESTING.md`, `docs/ENVIRONMENT_SPINUP.md`, decisions in `docs/decisions/` (short, frozen); skill `docs-rule`. `docs/BACKLOG.md` is the single living list of open asks: capture a new ask there BEFORE starting; delete the entry in the PR that ships it; a deliberate no goes under `## Dropped` with its reason; unverified code goes under `## P0 - needs verification`.

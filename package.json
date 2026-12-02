@@ -6,5 +6,8 @@
   "scripts": {
     "test": "node scripts/validate-template.js && node scripts/run_template_tests.mjs template.tpl",
     "test:changed": "node scripts/test-changed.mjs"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
   }
 }

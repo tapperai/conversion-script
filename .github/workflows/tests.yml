@@ -51,6 +51,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+      # Install first: the selection check below runs on vitest (a devDependency, exact pin). The template validation
+      # itself needs no package. Public registry only (no .npmrc), so the read-only job token is enough.
+      - name: Install dependencies
+        run: npm ci
       - name: Validate template & metadata
         run: npm test
       # LEAK GUARD: this repo is PUBLIC, so nothing in it may carry an internal name (project ids,
@@ -59,8 +63,8 @@ jobs:
       # this public log. Canon of the script and its lists: design-system scripts/leak-guard.
       - name: Leak guard (public repo, no internal name)
         run: node scripts/leak-guard/leak-guard.mjs --redact .
-      - name: test-changed selection (node --test)
-        run: node --test scripts/test-changed.test.mjs
+      - name: test-changed selection (vitest)
+        run: npx vitest run scripts/test-changed.test.mjs
 
   # THE GATE-MODE CONTEXT (a required check), required beside the pre-deploy check. Skipped under NONE,
   # which GitHub counts as passing. Never rename it, never paths-ignore this workflow.

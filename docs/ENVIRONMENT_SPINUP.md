@@ -23,8 +23,8 @@ repo, not this one).
 ```bash
 git clone git@github.com:tapperai/conversion-script.git
 cd conversion-script
-npm install   # no dependencies today; installs nothing beyond package.json
-npm test      # scripts/validate-template.js + scripts/run_template_tests.mjs — see docs/TESTING.md
+pnpm install   # no dependencies today; installs nothing beyond package.json
+pnpm test      # scripts/validate-template.js + scripts/run_template_tests.mjs — see docs/TESTING.md
 ```
 
 No env vars, no services to start, no ports.
@@ -33,7 +33,7 @@ No env vars, no services to start, no ports.
 
 `.github/workflows/tests.yml` (CI standard 2026-10-17; job and required check
 `Validate template.tpl (pre-deploy gate)`, `ubuntu-24.04-arm`, 5-minute timeout)
-runs `npm test` on every ready PR targeting `master`, in every gate mode
+runs `pnpm test` on every ready PR targeting `master`, in every gate mode
 (`actions/checkout` with `fetch-depth: 0` so the validator can verify
 `metadata.yaml`'s sha is reachable, then `actions/setup-node` at Node 20).
 Ruleset `required-checks` on `master` requires it and `CI gate` (which follows
@@ -52,10 +52,10 @@ repo or its CI workflow.
 
 ## Verification
 
-`npm test` exiting 0 is the full health check for this repo — there is no
+`pnpm test` exiting 0 is the full health check for this repo — there is no
 running service to probe.
 
 ## CI detail (moved from CLAUDE.md)
-CI: `.github/workflows/tests.yml`, job `Validate template.tpl (pre-deploy gate)` (about 10 s) runs on every ready PR next to `CI gate` (mode from `CI_GATE_MODE`); `test-batch.yml` batches and bisects; `ci-label.yml` maps the `ci:` labels. Do not merge on a red pre-deploy check. `npm run test:changed` (`scripts/test-changed.mjs`; `-- --list`, `-- --base <ref>`) runs `npm test` (`scripts/validate-template.js`, then every `___TESTS___` scenario via `scripts/run_template_tests.mjs`) unless the change is prose only.
+CI: `.github/workflows/tests.yml`, job `Validate template.tpl (pre-deploy gate)` (about 10 s) runs on every ready PR next to `CI gate` (mode from `CI_GATE_MODE`); `test-batch.yml` batches and bisects; `ci-label.yml` maps the `ci:` labels. Do not merge on a red pre-deploy check. `pnpm run test:changed` (`scripts/test-changed.mjs`; `-- --list`, `-- --base <ref>`) runs `pnpm test` (`scripts/validate-template.js`, then every `___TESTS___` scenario via `scripts/run_template_tests.mjs`) unless the change is prose only.
 Time window (batch): a due batch waits until the newest batch on the branch started `CI_BATCH_MIN_INTERVAL_MIN` (default 60; `0` turns it off) minutes ago, unless `CI_BATCH_MAX` (default 32, equal to the bisect's `BISECT_MAX_MERGES` in `tests.yml`) merges are waiting. The AFFECTED `base` is the newest PASSED `(batch)`, `(batch-affected)` or `(nightly)` run on the branch's first-parent line; a red `batch-affected` run is bisected from its own `base`. Local test (no network, a fake `gh`): `bash .github/scripts/ci/batch-trigger.test.sh`.
 Release steps: commit the `template.tpl` change, read `git rev-parse HEAD`, then commit the new first `versions[]` entry in `metadata.yaml` pointing at it (README "Releasing (maintainers)"); both commits ride in one PR.

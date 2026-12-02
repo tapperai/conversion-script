@@ -8,7 +8,7 @@ Single-file GTM Community Template (`template.tpl`) that records Tapper conversi
 A new first `versions[]` entry in `metadata.yaml` on `master` IS the release: the Gallery serves the commit named by it, not HEAD. Commit the `template.tpl` change, read `git rev-parse HEAD`, then commit the new entry pointing at it (steps: `docs/ENVIRONMENT_SPINUP.md`, README "Releasing (maintainers)"). Both commits ride in one PR, merged with a MERGE commit (`gh pr merge <n> --merge`) so the sha survives. Never name a sha that does not exist. Nothing deploys otherwise.
 
 ## Tests
-Local command: `npm run test:changed` (`-- --list`, `-- --base <ref>`): validates the template and runs every `___TESTS___` scenario, prints the `Tests: local (...)` trailer. CI runs the same validation on every ready PR; do not merge on a red pre-deploy check. Detail: `docs/ENVIRONMENT_SPINUP.md`.
+Local command: `pnpm run test:changed` (`-- --list`, `-- --base <ref>`): validates the template and runs every `___TESTS___` scenario, prints the `Tests: local (...)` trailer. CI runs the same validation on every ready PR; do not merge on a red pre-deploy check. Detail: `docs/ENVIRONMENT_SPINUP.md`.
 
 ## Fleet rules (full text: umbrella `CLAUDE.md`)
 PRs target `master`; no dev branch, nothing promotes. Identity, review gate, approval gate and the config standard come from the umbrella file. Testing: record `Tests: local (<cmd>)` or `Tests: skip (<reason>)` as the last paragraph of the commit AND the PR description.

@@ -48,11 +48,14 @@ jobs:
           if [ -n "${ASKED}" ] && [ "${ASKED}" != "${head}" ]; then
             echo "::notice::Asked for ${ASKED}; this run tests the branch head ${head} (public repo: no input-named checkout)."
           fi
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Validate template & metadata
-        run: npm test
+        run: pnpm test
       # LEAK GUARD: this repo is PUBLIC, so nothing in it may carry an internal name (project ids,
       # instance names, a tapper.ai host that is not on the public list). Plain node over the checkout, about a second,
       # inside this already-required job (no new workflow, no new billed minute). --redact keeps the matched text out of
@@ -105,7 +108,7 @@ jobs:
           # minutes with a result that says how far it got.
           BISECT_MAX_MERGES: "32"
           BISECT_BUDGET_MINUTES: "25"
-          BISECT_CMD: npm test
+          BISECT_CMD: npm test   # the bisect walks commits from before the pnpm move: plain npm runs this dependency-free script on every one
         run: bash .github/scripts/ci/batch-bisect.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

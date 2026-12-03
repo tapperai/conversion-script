@@ -17,3 +17,4 @@ Single-purpose repo — one file, one domain.
 - [BACKLOG.md](BACKLOG.md): open TODOs and dropped requests.
 - [TESTING.md](TESTING.md) — structural validator + GTM sandbox test scenarios.
 - [ENVIRONMENT_SPINUP.md](ENVIRONMENT_SPINUP.md) — there is no environment to spin up.
+- [decisions/](decisions/): frozen records (0001 a release is a metadata entry and a merge commit).

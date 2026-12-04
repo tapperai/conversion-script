@@ -230,7 +230,7 @@ Never point a version entry at a sha that does not exist yet. If the `template.t
   in batches.
 - `scripts/test-changed.mjs` -- `npm run test:changed`, the one local test
   command (testing policy in CLAUDE.md); `scripts/test-changed.test.mjs` is its
-  `node --test` check, which CI also runs.
+  vitest check, which CI also runs.
 - `README.md` -- end-user setup instructions (GTM import, parameter mapping)
   and the maintainer release procedure.
 

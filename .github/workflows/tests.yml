@@ -62,8 +62,10 @@ jobs:
       # this public log. Canon of the script and its lists: design-system scripts/leak-guard.
       - name: Leak guard (public repo, no internal name)
         run: node scripts/leak-guard/leak-guard.mjs --redact .
-      - name: test-changed selection (node --test)
-        run: node --test scripts/test-changed.test.mjs
+      # vitest (a devDependency, exact pin) runs the selector test; the install above already ran with --frozen-lockfile and
+      # no build script (onlyBuiltDependencies is empty). The template and its validation stay plain node.
+      - name: test-changed selection (vitest)
+        run: pnpm run test:selector
 
   # THE GATE-MODE CONTEXT (a required check), required beside the pre-deploy check. Skipped under NONE,
   # which GitHub counts as passing. Never rename it, never paths-ignore this workflow.

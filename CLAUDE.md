@@ -18,3 +18,5 @@ The root index's Product rules apply (copy sells, one sales-wide platform list).
 
 ## Docs
 `docs/SPEC.md` (how the template works now), `docs/TESTING.md`, `docs/ENVIRONMENT_SPINUP.md`, decisions in `docs/decisions/` (short, frozen); skill `docs-rule`. `docs/BACKLOG.md` is the single living list of open asks: capture a new ask there BEFORE starting; delete the entry in the PR that ships it; a deliberate no goes under `## Dropped` with its reason; unverified code goes under `## P0 - needs verification`.
+
+Engineering standard (what is used where, patterns, docs, order of work): loop `docs/engineering-standard/STANDARD.md`.

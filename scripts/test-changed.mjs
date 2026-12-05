@@ -4,9 +4,9 @@
  * CLAUDE.md "Testing a change"). This repo's test set is small, so "only what changed" is a short list of checks, each
  * with the paths that make it relevant; a docs-only change reaches none.
  *
- *   npm run test:changed                  base = merge-base of HEAD with origin/dev (else origin/master)
- *   npm run test:changed -- --list        print the selection and stop (exit 0)
- *   npm run test:changed -- --base <ref>  measure from <ref> instead
+ *   pnpm run test:changed                  base = merge-base of HEAD with origin/dev (else origin/master)
+ *   pnpm run test:changed -- --list        print the selection and stop (exit 0)
+ *   pnpm run test:changed -- --base <ref>  measure from <ref> instead
  *
  * The changed set is every commit since the base, plus staged, unstaged and untracked files (a rename lists both
  * paths). Exit code = the first failing check's. On success it prints the trailer to put in the commit and the PR
@@ -18,12 +18,12 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 export const CONFIG = {
-  command: 'npm run test:changed',
+  command: 'pnpm run test:changed',
   /** Changes that no test can reach (prose). */
   docsOnly: /^(docs\/|.*\.md$)/,
   /** [{ name, cmd: [bin, ...args], when: RegExp | null }]: `when` null = always (any non-docs change). */
   checks: [
-    { name: 'Validate template.tpl and metadata', cmd: ['npm', 'test'], when: null },
+    { name: 'Validate template.tpl and metadata', cmd: ['pnpm', 'test'], when: null },
   ],
 };
 

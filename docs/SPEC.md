@@ -184,7 +184,7 @@ Tapper monitoring bundle onto `window`:
 See [`TESTING.md`](TESTING.md) — this repo's tests are the
 environment-independent structural validator (`scripts/validate-template.js`)
 and the `___TESTS___` sandbox scenarios embedded in `template.tpl`, executed
-by the dependency-free emulator `scripts/run_template_tests.mjs`. `npm test`
+by the dependency-free emulator `scripts/run_template_tests.mjs`. `pnpm test`
 runs both, locally and in CI; the GTM template editor's Tests tab stays the
 authoritative harness for the scenarios.
 
@@ -203,7 +203,7 @@ reachable commit sha, which forces a two-commit dance:
 2. Commit a new `metadata.yaml` `versions[]` entry pointing at that sha, with
    `changeNotes`.
 
-Never point a version entry at a sha that does not exist yet. If the `template.tpl` change goes through a PR, merge it first and take its sha from `master`: a squash or rebase merge rewrites it. Maintainers open and merge their own release PRs: PRs merge directly as merge commits (so every sha in the PR survives; there is no merge queue), and the required check `Validate template.tpl (pre-deploy gate)` (`npm test`) runs on the ready PR. Both commits of the dance can ride in one PR, since the merge commit keeps the template commit's sha. Before marking the release PR ready, run `npm test`, run the `___TESTS___` scenarios in the GTM template editor's Tests tab (`npm test` runs them in a local emulator; GTM's own runner is the authoritative one), and get one code review when the change alters how conversions or order values are recorded. Merging a new `metadata.yaml` version to `master` is the release.
+Never point a version entry at a sha that does not exist yet. If the `template.tpl` change goes through a PR, merge it first and take its sha from `master`: a squash or rebase merge rewrites it. Maintainers open and merge their own release PRs: PRs merge directly as merge commits (so every sha in the PR survives; there is no merge queue), and the required check `Validate template.tpl (pre-deploy gate)` (`pnpm test`) runs on the ready PR. Both commits of the dance can ride in one PR, since the merge commit keeps the template commit's sha. Before marking the release PR ready, run `pnpm test`, run the `___TESTS___` scenarios in the GTM template editor's Tests tab (`pnpm test` runs them in a local emulator; GTM's own runner is the authoritative one), and get one code review when the change alters how conversions or order values are recorded. Merging a new `metadata.yaml` version to `master` is the release.
 
 ---
 
@@ -216,19 +216,19 @@ Never point a version entry at a sha that does not exist yet. If the `template.t
 - `metadata.yaml` -- Community Template Gallery release manifest: homepage,
   docs link, and the `versions[]` sha/changeNotes ledger that drives publish.
 - `scripts/validate-template.js` -- environment-independent pre-release check
-  (`npm test`): checks `metadata.yaml`'s `versions[0].sha` is a real reachable
+  (`pnpm test`): checks `metadata.yaml`'s `versions[0].sha` is a real reachable
   commit, and that `template.tpl` has all six required sections
   (`___TERMS_OF_SERVICE___` included) with valid embedded JSON. It does not
   execute the `___TESTS___` scenarios; the next file does.
 - `scripts/run_template_tests.mjs` -- dependency-free Node emulator (ported
   from tracking-script) that runs every `___TESTS___` scenario against the
-  sandboxed JS with GTM's exact-path `access_globals` checks; `npm test` runs
+  sandboxed JS with GTM's exact-path `access_globals` checks; `pnpm test` runs
   it after the validator and fails on any failing scenario.
 - `.github/workflows/tests.yml` -- CI: job `Validate template.tpl (pre-deploy
-  gate)` runs `npm test` on every ready PR targeting `master` (required, every
+  gate)` runs `pnpm test` on every ready PR targeting `master` (required, every
   gate mode; drafts run nothing; there is no push run); `test-batch.yml` runs it
   in batches.
-- `scripts/test-changed.mjs` -- `npm run test:changed`, the one local test
+- `scripts/test-changed.mjs` -- `pnpm run test:changed`, the one local test
   command (testing policy in CLAUDE.md); `scripts/test-changed.test.mjs` is its
   vitest check, which CI also runs.
 - `README.md` -- end-user setup instructions (GTM import, parameter mapping)

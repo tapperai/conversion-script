@@ -9,7 +9,7 @@ permission defect (tracking-script#7).
 ## Proof rule
 
 - Every finding cites `path:line` at the reviewed sha (`git show <sha>:template.tpl`), says which
-  conversion is lost, duplicated or wrong, and how you know: `npm test` output or a GTM Preview.
+  conversion is lost, duplicated or wrong, and how you know: `pnpm test` output or a GTM Preview.
 - No `path:line`, no finding.
 
 ## Real bugs here (block on these)
@@ -30,9 +30,9 @@ permission defect (tracking-script#7).
 ## Skip
 
 - `Validate template.tpl (pre-deploy gate)` (`.github/workflows/tests.yml`, `scripts/validate-template.js` via
-  `npm test`) runs on every ready PR and is required; do not restate its output.
+  `pnpm test`) runs on every ready PR and is required; do not restate its output.
 - README wording and template field labels that are not wrong.
 
 ## Checks worth running
 
-- `npm test`
+- `pnpm test`

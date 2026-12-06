@@ -4,18 +4,18 @@
 
 This repo has no server, database, or queue — testing is two layers: an
 environment-independent structural validator, and a set of sandboxed-JS
-scenarios embedded directly in `template.tpl`. `npm test` runs both (the
+scenarios embedded directly in `template.tpl`. `pnpm test` runs both (the
 scenarios through the local emulator `scripts/run_template_tests.mjs`), locally
 and in CI; the GTM template editor's "Tests" tab is the authoritative harness
 for the scenarios.
 
 ---
 
-## Layer 1 — Structural validator (`npm test`, first step)
+## Layer 1 — Structural validator (`pnpm test`, first step)
 
 ```bash
-npm test                # scripts/validate-template.js, then scripts/run_template_tests.mjs template.tpl
-npm run test:changed    # the one local command: npm test unless the change is prose only
+pnpm test                # scripts/validate-template.js, then scripts/run_template_tests.mjs template.tpl
+pnpm run test:changed    # the one local command: pnpm test unless the change is prose only
 ```
 
 No secrets, no network, no dependencies. Checks:
@@ -29,7 +29,7 @@ No secrets, no network, no dependencies. Checks:
    `___WEB_PERMISSIONS___`) are valid JSON.
 
 CI runs the same command — `.github/workflows/tests.yml` (required check
-`Validate template.tpl (pre-deploy gate)`) runs `npm test` on every ready PR
+`Validate template.tpl (pre-deploy gate)`) runs `pnpm test` on every ready PR
 targeting `master`, in every gate mode, and in the test batch, so a failing
 `___TESTS___` scenario (Layer 2) fails that check too.
 
@@ -40,7 +40,7 @@ targeting `master`, in every gate mode, and in the test batch, so a failing
 Run them two ways:
 
 - **Locally / CI:** `node scripts/run_template_tests.mjs template.tpl` (part of
-  `npm test`). The runner is ported from tracking-script: it emulates the
+  `pnpm test`). The runner is ported from tracking-script: it emulates the
   sandbox APIs this template uses (`injectScript`, `callInWindow`,
   `copyFromWindow`, `logToConsole`, `getType`, `makeNumber`, `makeString`)
   with GTM's exact-path `access_globals` permission check, and the test APIs

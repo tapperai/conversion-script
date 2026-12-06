@@ -13,7 +13,7 @@
  *      ___TEMPLATE_PARAMETERS___, ___WEB_PERMISSIONS___) are valid JSON.
  *
  * NOTE: this file does not execute the ___TESTS___ sandbox scenarios; the
- * dependency-free emulator scripts/run_template_tests.mjs does, and `npm test`
+ * dependency-free emulator scripts/run_template_tests.mjs does, and `pnpm test`
  * runs it right after this check. Google publishes no standalone runner, so
  * the GTM template editor "Tests" tab stays the authoritative harness before
  * publishing.

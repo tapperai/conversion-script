@@ -34,7 +34,7 @@ them. Each item should have enough context to pick up cold.)
 (Implemented somewhere in the build but the user hasn't manually seen it work.
 Walk through each one before claiming done.)
 
-- `additionalFields` table (4th argument of `tapper.push`) and the opt-in `sendOrderIdWithZeroValue` checkbox: both are released (`metadata.yaml` `versions[]` first entry `15a895b1`) and covered by `___TESTS___` scenarios that `npm test` runs. Still open: neither has been seen in GTM Preview, the table with rows filled (the receiving side applies the name, type, count and personal-data rules; until it ships the 4th argument is ignored) and the checkbox ticked on a tag with a Transaction ID (value 0 and the id arriving as a string). Delete this entry when both are seen.
+- `additionalFields` table (4th argument of `tapper.push`) and the opt-in `sendOrderIdWithZeroValue` checkbox: both are released (`metadata.yaml` `versions[]` first entry `15a895b1`) and covered by `___TESTS___` scenarios that `pnpm test` runs. Still open: neither has been seen in GTM Preview, the table with rows filled (the receiving side applies the name, type, count and personal-data rules; until it ships the 4th argument is ignored) and the checkbox ticked on a tag with a Transaction ID (value 0 and the id arriving as a string). Delete this entry when both are seen.
 
 ---
 

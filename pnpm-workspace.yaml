@@ -1,0 +1,2 @@
+# Single-package repo with no dependencies: this file only holds the build allow-list (decision 0027, design-system).
+onlyBuiltDependencies: []

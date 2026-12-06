@@ -7,7 +7,7 @@
 //
 // WHY: GTM runs these scenarios only inside its web template editor, so CI had
 // no way to execute them. This runner executes the template's sandboxed JS and
-// every scenario in plain Node, so `npm test` (and the required CI check that
+// every scenario in plain Node, so `pnpm test` (and the required CI check that
 // runs it) fails when a scenario fails.
 //
 // PERMISSION SEMANTICS follow Google's runtime as read by the tracking-script

@@ -226,8 +226,8 @@ Never point a version entry at a sha that does not exist yet. If the `template.t
   it after the validator and fails on any failing scenario.
 - `.github/workflows/tests.yml` -- CI: job `Validate template.tpl (pre-deploy
   gate)` runs `pnpm test` on every ready PR targeting `master` (required, every
-  gate mode; drafts run nothing; there is no push run); `test-batch.yml` runs it
-  in batches.
+  gate mode; drafts run nothing; there is no push run). It is the only test
+  run GitHub starts: no dispatch, no label run, no nightly.
 - `scripts/test-changed.mjs` -- `pnpm run test:changed`, the one local test
   command (testing policy in CLAUDE.md); `scripts/test-changed.test.mjs` is its
   vitest check, which CI also runs.

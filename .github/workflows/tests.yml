@@ -1,21 +1,14 @@
 # Tests for this template. A pull request runs the pre-deploy validation (`Validate template`, a required check): it parses
 # every section of the template, checks the permission grants and runs the template's own test scenarios, with no network
-# and no secrets. A scheduled or manually started run (workflow_dispatch) validates the branch head it was started on.
-# A red scheduled run bisects the branch's recent merges and comments on the pull request that introduced the failure.
-# Public repository: the job token is read-only, and a dispatch never checks out a commit named by an input.
+# and no secrets. GitHub starts no other test run: no dispatch, no label run, no nightly. Tests are run locally before
+# a merge (`pnpm run test:changed`). Public repository: the job token is read-only.
 name: Tests
-run-name: "Tests ${{ inputs.sha || github.event.pull_request.head.sha || github.sha }} (${{ inputs.reason || github.event_name }})"
+run-name: "Tests ${{ github.event.pull_request.head.sha }} (${{ github.event_name }})"
 
 on:
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened, ready_for_review]
-  workflow_dispatch:
-    inputs:
-      sha: { description: "Commit to test (default: the branch head)", required: false, default: "" }
-      reason: { description: "batch | nightly | requested | on-demand", required: false, default: "on-demand" }
-      mode: { description: "TYPECHECK | AFFECTED | FULL | NONE", required: false, default: "FULL", type: choice, options: [FULL, AFFECTED, TYPECHECK, NONE] }
-      base: { description: "AFFECTED only: the commit the change is measured from (default: the sha's first parent)", required: false, default: "" }
 
 # Least privilege: these jobs only read the repo. master is the Gallery release channel, so the job token must never be
 # able to write to it.
@@ -23,8 +16,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.sha || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   validate-template:
@@ -39,15 +32,6 @@ jobs:
           # Full history so the metadata.yaml sha can be verified as a real commit reachable in this checkout.
           fetch-depth: 0
           persist-credentials: false
-      - name: Which commit this run tests
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          ASKED: ${{ inputs.sha }}
-        run: |
-          head="$(git rev-parse HEAD)"
-          if [ -n "${ASKED}" ] && [ "${ASKED}" != "${head}" ]; then
-            echo "::notice::Asked for ${ASKED}; this run tests the branch head ${head} (public repo: no input-named checkout)."
-          fi
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -73,64 +57,9 @@ jobs:
     name: CI gate
     needs: [validate-template]
     if: >-
-      ${{ !cancelled() && ((github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && (inputs.mode || 'FULL') || contains(github.event.pull_request.labels.*.name, 'ci:skip-tests') && 'NONE' || contains(github.event.pull_request.body, 'Tests: skip') && 'NONE' || contains(github.event.pull_request.body, 'Tests: local') && 'NONE' || github.event.pull_request.draft && 'NONE' || 'NONE') != 'NONE' }}
+      ${{ !cancelled() && (contains(github.event.pull_request.labels.*.name, 'ci:skip-tests') && 'NONE' || contains(github.event.pull_request.body, 'Tests: skip') && 'NONE' || contains(github.event.pull_request.body, 'Tests: local') && 'NONE' || github.event.pull_request.draft && 'NONE' || 'NONE') != 'NONE' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 2
     steps:
       - run: |
           echo '${{ toJSON(needs) }}' | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'
-
-  # A red batch or nightly run names the guilty merge (.github/scripts/ci/batch-bisect.sh), re-running the validation
-  # at each step.
-  bisect:
-    name: Bisect the batch
-    needs: [validate-template]
-    if: ${{ failure() && github.event_name == 'workflow_dispatch' && (inputs.reason == 'batch' || inputs.reason == 'batch-affected' || inputs.reason == 'nightly') }}
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      pull-requests: read
-      actions: read
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Bisect
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.ref_name }}
-          BAD: ${{ inputs.sha || github.sha }}
-          # A batch-affected run was measured from `base`, a PASSED sha on the branch (batch-trigger.sh): that is its good end,
-          # not the newest green run of any reason. Any other run: batch-bisect.sh looks one up.
-          GOOD: ${{ inputs.reason == 'batch-affected' && inputs.base || '' }}
-          GOOD_FULL_ONLY: ${{ inputs.reason == 'nightly' && '1' || '' }}
-          # The bisect walks at most the trigger's CI_BATCH_MAX merges (32, test-batch.yml), and ends inside this job's 30
-          # minutes with a result that says how far it got.
-          BISECT_MAX_MERGES: "32"
-          BISECT_BUDGET_MINUTES: "25"
-          BISECT_CMD: npm test   # the bisect walks commits from before the pnpm move: plain npm runs this dependency-free script on every one
-        run: bash .github/scripts/ci/batch-bisect.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: bisect-result
-          path: bisect-result.json
-          if-no-files-found: ignore
-
-  # Posts the culprit comment from the bisect job's artifact. No checkout, so it never runs merged code.
-  bisect-report:
-    name: bisect report
-    needs: [bisect]
-    if: ${{ !cancelled() && needs.bisect.result == 'success' }}
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 3
-    permissions: { pull-requests: write, actions: read }
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with: { name: bisect-result }
-      - env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}", RUN: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
-        run: |
-          pr=$(jq -r '.pr // empty' bisect-result.json); [ "$(jq -r .status bisect-result.json)" = CULPRIT ] && [ -n "$pr" ] || exit 0
-          gh pr comment "$pr" -R "$REPO" --body "The test batch at \`$(jq -r .bad bisect-result.json | cut -c1-12)\` on \`$(jq -r .branch bisect-result.json)\` failed; the bisect names this PR's merge \`$(jq -r .culprit_sha bisect-result.json | cut -c1-12)\` as the first bad commit ($RUN). Nothing was reverted automatically; the maintainers will follow up."

@@ -35,7 +35,7 @@ Detail: `docs/ENVIRONMENT_SPINUP.md`.
 
 ## Fleet rules (full text: umbrella `CLAUDE.md`)
 PRs target `master`. There is no dev branch, and nothing promotes.
-Identity, review gate, approval gate and the config standard come from the umbrella file.
+Identity, one review per release, approval gate and the config standard come from the umbrella file.
 The `Tests:` line is the root index's "Shipping".
 
 ## Customer copy

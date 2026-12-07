@@ -36,11 +36,10 @@ No env vars, no services to start, no ports.
 runs `pnpm test` on every ready PR targeting `master`, in every gate mode
 (`actions/checkout` with `fetch-depth: 0` so the validator can verify
 `metadata.yaml`'s sha is reachable, then `actions/setup-node` at Node 20).
-Ruleset `required-checks` on `master` requires it and `CI gate` (which follows
-the Actions variable `CI_GATE_MODE`, `NONE` today: skipped, which counts as
-passing). Draft PRs run nothing. There is no merge queue and no push run;
-`test-batch.yml` re-runs the check every `CI_BATCH_SIZE` merges, nightly and on
-demand, and bisects a red run to the guilty merge. CI does not deploy anything — publishing to the Community Template
+`CI gate` runs beside it and is always skipped (a PR run is mode `NONE`).
+The ruleset `required-checks` on `master` is disabled, so never merge on red.
+Draft PRs run nothing. There is no merge queue and no push run. GitHub starts
+no other test run: no dispatch, no label run, no nightly. CI does not deploy anything — publishing to the Community Template
 Gallery happens on Google's side, keyed off a new `metadata.yaml`
 `versions[]` entry on `master`, not a CI step in this repo. See `docs/SPEC.md` → "Operational Procedures" for the
 release (two-commit) procedure.
@@ -56,6 +55,5 @@ repo or its CI workflow.
 running service to probe.
 
 ## CI detail (moved from CLAUDE.md)
-CI: `.github/workflows/tests.yml`, job `Validate template.tpl (pre-deploy gate)` (about 10 s) runs on every ready PR next to `CI gate` (mode from `CI_GATE_MODE`); `test-batch.yml` batches and bisects; `ci-label.yml` maps the `ci:` labels. Do not merge on a red pre-deploy check. `pnpm run test:changed` (`scripts/test-changed.mjs`; `-- --list`, `-- --base <ref>`) runs `pnpm test` (`scripts/validate-template.js`, then every `___TESTS___` scenario via `scripts/run_template_tests.mjs`) unless the change is prose only.
-Time window (batch): a due batch waits until the newest batch on the branch started `CI_BATCH_MIN_INTERVAL_MIN` (default 60; `0` turns it off) minutes ago, unless `CI_BATCH_MAX` (default 32, equal to the bisect's `BISECT_MAX_MERGES` in `tests.yml`) merges are waiting. The AFFECTED `base` is the newest PASSED `(batch)`, `(batch-affected)` or `(nightly)` run on the branch's first-parent line; a red `batch-affected` run is bisected from its own `base`. Local test (no network, a fake `gh`): `bash .github/scripts/ci/batch-trigger.test.sh`.
+CI: `.github/workflows/tests.yml`, job `Validate template.tpl (pre-deploy gate)` (about 10 s) runs on every ready PR next to `CI gate` (always skipped). It is the only test run GitHub starts. Do not merge on a red pre-deploy check. `pnpm run test:changed` (`scripts/test-changed.mjs`; `-- --list`, `-- --base <ref>`) runs `pnpm test` (`scripts/validate-template.js`, then every `___TESTS___` scenario via `scripts/run_template_tests.mjs`) unless the change is prose only.
 Release steps: commit the `template.tpl` change, read `git rev-parse HEAD`, then commit the new first `versions[]` entry in `metadata.yaml` pointing at it (README "Releasing (maintainers)"); both commits ride in one PR.

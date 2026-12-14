@@ -12,8 +12,10 @@ Technical change only:
 
 Evidence and the why go in a private tapperai repo.
 Never put an internal hostname, project id or instance name in a file, commit message, PR or issue.
-`scripts/leak-guard/` is a byte-identical copy of the design-system canon.
+`scripts/leak-guard/` is a byte-identical copy of the design-system canon, minus its rules file.
 It runs over the checkout in the required validation job with `--redact`.
+The rules are never committed here (the file is in `.gitignore`). CI reads them from the repo secret `LEAK_DENYLIST_ENC`.
+To run the guard locally, copy the rules file from design-system into `scripts/leak-guard/`. Never commit it.
 
 ## Release
 A new first `versions[]` entry in `metadata.yaml` on `master` IS the release.

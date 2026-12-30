@@ -25,7 +25,6 @@ Categories:
 them. Each item should have enough context to pick up cold.)
 
 - Confirmation-page placement guidance in the tag editor (a LABEL parameter plus help text on Conversion Value and Order Value saying to fire the tag on the order confirmation page only, never on a landing page): open, not started. Editor text only, no runtime change. Needs a `template.tpl` change plus a `metadata.yaml` release. Split out of closed PR #3.
-- Release the corrected Currency help text (it no longer says an empty currency uses the ad account's currency): `template.tpl` is changed on master, the Gallery serves the old text until a new first `versions[]` entry in `metadata.yaml` names its commit; merge that PR with a MERGE commit.
 
 ---
 
@@ -34,7 +33,8 @@ them. Each item should have enough context to pick up cold.)
 (Implemented somewhere in the build but the user hasn't manually seen it work.
 Walk through each one before claiming done.)
 
-- `additionalFields` table (4th argument of `tapper.push`) and the opt-in `sendOrderIdWithZeroValue` checkbox: both are released (`metadata.yaml` `versions[]` first entry `15a895b1`) and covered by `___TESTS___` scenarios that `pnpm test` runs. Still open: neither has been seen in GTM Preview, the table with rows filled (the receiving side applies the name, type, count and personal-data rules; until it ships the 4th argument is ignored) and the checkbox ticked on a tag with a Transaction ID (value 0 and the id arriving as a string). Delete this entry when both are seen.
+- Verify the Currency help in the Gallery. The current metadata entry already points to the corrected template.
+- `additionalFields` table (4th argument of `tapper.push`) and the opt-in `sendOrderIdWithZeroValue` checkbox: both are released (`metadata.yaml` `versions[]` entry `15a895b1`) and covered by `___TESTS___` scenarios that `pnpm test` runs. Still open: neither has been seen in GTM Preview, the table with rows filled (the receiving side applies the name, type, count and personal-data rules; until it ships the 4th argument is ignored) and the checkbox ticked on a tag with a Transaction ID (value 0 and the id arriving as a string). Delete this entry when both are seen.
 
 ---
 
